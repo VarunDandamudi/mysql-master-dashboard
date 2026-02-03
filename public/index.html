@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySQL Master &middot; Ultimate Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            SQL Master
+        </div>
+
+        <div class="nav-item active" data-view="dashboard">Dashboard</div>
+        <div class="nav-item" data-view="query">SQL Playground</div>
+        <div class="nav-item" data-view="tables">Table Browser</div>
+        <div class="nav-item" data-view="labs">Feature Labs</div>
+        <div class="nav-item" data-view="settings">Connection</div>
+
+        <div class="connection-status">
+            <span id="conn-indicator" class="status-indicator status-disconnected"></span>
+            <span id="conn-text">Disconnected</span>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- View: Settings (Default if not connected) -->
+        <section id="view-settings" class="view-section">
+            <h1 class="header">Connection Settings</h1>
+            <div class="glass-panel" style="max-width: 500px">
+                <form id="connect-form">
+                    <div class="form-group">
+                        <label>Host</label>
+                        <input type="text" name="host" value="localhost" required>
+                    </div>
+                    <div class="form-group">
+                        <label>User</label>
+                        <input type="text" name="user" value="root" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" placeholder="Enter MySQL Password">
+                    </div>
+                    <div class="form-group">
+                        <label>Database</label>
+                        <input type="text" name="database" value="sql_master_demo">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%">Connect to Database</button>
+                    <p class="text-muted" style="margin-top: 1rem; font-size: 0.9em">Note: This will create the database 'sql_master_demo' if it doesn't exist.</p>
+                </form>
+            </div>
+        </section>
+
+        <!-- View: Dashboard -->
+        <section id="view-dashboard" class="view-section hidden">
+            <div class="header">
+                <h1>Dashboard</h1>
+                <button id="btn-seed" class="btn btn-primary" style="background: var(--success)">Initialize / Reset Database</button>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div class="glass-panel">
+                    <h3>Quick Start</h3>
+                    <p class="text-muted">Use the labs to test transactions, procedures, and triggers, or write raw SQL.</p>
+                </div>
+                <!-- Stats could go here if we fetched them -->
+            </div>
+        </section>
+
+        <!-- View: Query -->
+        <section id="view-query" class="view-section hidden">
+            <h1 class="header">SQL Playground</h1>
+            <div class="glass-panel">
+                <div class="editor-container">
+                    <textarea id="sql-editor" class="sql-input" placeholder="SELECT * FROM customers..."></textarea>
+                </div>
+                <button id="btn-run-query" class="btn btn-primary">Run Query (Cmd+Enter)</button>
+            </div>
+            <div id="query-results" class="glass-panel hidden">
+                <!-- Dynamic Table -->
+            </div>
+        </section>
+
+        <!-- View: Tables -->
+        <section id="view-tables" class="view-section hidden">
+            <h1 class="header">Table Browser</h1>
+            <div class="glass-panel">
+                <div style="margin-bottom: 1rem">
+                    <select id="table-select" style="padding: 0.5rem; border-radius: 6px; background: #0f172a; color: white; border: 1px solid var(--border);">
+                        <option>Select a table...</option>
+                    </select>
+                    <button id="btn-load-table" class="btn btn-primary" style="padding: 0.5rem 1rem; margin-left: 1rem;">View Data</button>
+                </div>
+                <div id="table-results-container"></div>
+            </div>
+        </section>
+
+        <!-- View: Labs (Features) -->
+        <section id="view-labs" class="view-section hidden">
+            <h1 class="header">MySQL Feature Labs</h1>
+            
+            <!-- Lab 1: Transactions -->
+            <div class="glass-panel">
+                <h2 style="color: var(--primary)">1. Transactions (ACID)</h2>
+                <p class="text-muted">Simulate a complex order process (Check Stock -> Deduct Stock -> Create Order -> Update Balance). If any step fails (e.g., insufficient stock), the entire transaction rolls back.</p>
+                <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                    <input type="number" id="tx-cust-id" placeholder="Customer ID (1)" value="1">
+                    <input type="number" id="tx-prod-id" placeholder="Product ID (1)" value="1">
+                    <input type="number" id="tx-qty" placeholder="Quantity" value="1">
+                </div>
+                <button id="btn-run-tx" class="btn btn-primary">Run Transaction (Stored Proc)</button>
+                <div id="tx-result" style="margin-top: 1rem; font-family: var(--font-mono);"></div>
+            </div>
+
+            <!-- Lab 2: Triggers (Audit Log) -->
+            <div class="glass-panel">
+                <h2 style="color: var(--primary)">2. Triggers (Audit Logs)</h2>
+                <p class="text-muted">Whenever a customer's balance changes (e.g., via the transaction above), a Trigger automatically records it in the `audit_logs` table.</p>
+                <button id="btn-view-audit" class="btn btn-primary">View Audit Logs</button>
+                <div id="audit-results" style="margin-top: 1rem;"></div>
+            </div>
+            
+            <!-- Lab 3: Views -->
+            <div class="glass-panel">
+                <h2 style="color: var(--primary)">3. Views</h2>
+                <p class="text-muted">Query the `order_summary` VIEW which pre-joins Orders and Customers.</p>
+                <button id="btn-view-summary" class="btn btn-primary">SELECT * FROM order_summary</button>
+                <div id="view-results" style="margin-top: 1rem;"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
